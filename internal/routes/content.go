@@ -158,13 +158,24 @@ func (rt *Routes) CreateContent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	urlStr := r.PostForm.Get("url")
+	var title string
 
 	if urlStr != "" {
 		// Safari shares include a bunch of additional text from the webpage (no idea why), so ensure
 		// we strip any of that away before checking the URL is valid.
-		urlStr = strings.Split(strings.ReplaceAll(urlStr, "\r\n", "\n"), "\n")[0]
-		if _, err := url.Parse(urlStr); err != nil {
-			rt.errorResponse(w, r, "URL is invalid", http.StatusBadRequest)
+		urlParts := strings.Split(strings.ReplaceAll(urlStr, "\r\n", "\n"), "\n")
+		for _, urlS := range urlParts {
+			if u, err := url.Parse(urlS); err == nil && u.Scheme != "" {
+				urlStr = urlS
+				break
+			} else if title == "" {
+				title = urlS
+			}
+		}
+
+		url, err := url.Parse(urlStr)
+		if err != nil || url.Scheme == "" {
+			rt.errorResponse(w, r, fmt.Sprintf("Invalid URL: %s", urlStr), http.StatusBadRequest)
 			return
 		}
 
@@ -188,16 +199,16 @@ func (rt *Routes) CreateContent(w http.ResponseWriter, r *http.Request) {
 			rt.errorResponse(w, r, "URL is required", http.StatusBadRequest)
 			return
 		}
-		if id, err := rt.db.CreateURLContent(r.Context(), urlStr, tagIDs, nil); err != nil {
+		if id, err := rt.db.CreateURLContent(r.Context(), urlStr, title, tagIDs, nil); err != nil {
 			rt.unknownErrorResponse(w, r, "Error creating content", err)
 			return
 		} else {
-			log.Info().Int64("id", id).Msg("Created content")
+			log.Info().Int64("id", id).Str("url", urlStr).Msg("Created content")
 			if r.PostForm.Has("redirect") {
 				http.Redirect(w, r, "/content", http.StatusSeeOther)
 				return
 			} else {
-				w.Write([]byte(strconv.Itoa(int(id))))
+				w.Write([]byte("Shared: " + urlStr))
 				return
 			}
 		}
@@ -287,6 +298,26 @@ func (rt *Routes) GetContentFile(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 
 	w.Write(data)
+}
+
+func (rt *Routes) DeleteContent(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		rt.errorResponse(w, r, "Error parsing form", http.StatusBadRequest)
+		return
+	}
+
+	id, err := strconv.Atoi(r.PostForm.Get("id"))
+	if err != nil || id == 0 {
+		rt.errorResponse(w, r, "Invalid content ID", http.StatusBadRequest)
+		return
+	}
+
+	if err := rt.db.DeleteContent(r.Context(), int64(id)); err != nil {
+		rt.unknownErrorResponse(w, r, "Error deleting content", err)
+		return
+	}
+
+	http.Redirect(w, r, "/content", http.StatusSeeOther)
 }
 
 func (rt *Routes) AddContentTags(w http.ResponseWriter, r *http.Request) {

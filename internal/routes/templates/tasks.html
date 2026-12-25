@@ -1,0 +1,62 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide">Hob tasks ({{ len .Tasks }}) <small>read-only</small></h1>
+
+    <form action="/tasks" method="GET">
+        <input type="text" name="q" placeholder="title, notes or source..." value="{{ .Filter.Query }}" />
+        <select name="status">
+            <option value="open" {{ if eq .Filter.Status "open" }}selected{{ end }}>open</option>
+            <option value="suggested" {{ if eq .Filter.Status "suggested" }}selected{{ end }}>suggested</option>
+            <option value="done" {{ if eq .Filter.Status "done" }}selected{{ end }}>done</option>
+            <option value="cancelled" {{ if eq .Filter.Status "cancelled" }}selected{{ end }}>cancelled</option>
+            <option value="all" {{ if eq .Filter.Status "all" }}selected{{ end }}>all statuses</option>
+        </select>
+        <select name="kind">
+            <option value="">all kinds</option>
+            {{ range .Kinds }}<option value="{{ . }}" {{ if eq . $.Filter.Kind }}selected{{ end }}>{{ . }}</option>{{ end }}
+        </select>
+        <input type="hidden" name="sort" value="{{ .Filter.Sort }}" />
+        <button type="submit">filter</button>
+    </form>
+
+    <table class="wide">
+        <thead>
+            <tr>
+                <th><a href="?status={{ .Filter.Status }}&kind={{ .Filter.Kind }}&q={{ .Filter.Query }}&sort=id">ID</a></th>
+                <th>Kind</th>
+                <th>Status</th>
+                <th>Title</th>
+                <th><a href="?status={{ .Filter.Status }}&kind={{ .Filter.Kind }}&q={{ .Filter.Query }}&sort=due">Due</a></th>
+                <th>Remind</th>
+                <th><a href="?status={{ .Filter.Status }}&kind={{ .Filter.Kind }}&q={{ .Filter.Query }}&sort=-updated">Updated</a></th>
+                <th>Session</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .Tasks }}
+            <tr{{ if or (eq .Status "done") (eq .Status "cancelled") }} style="opacity: 0.6"{{ end }}>
+                <td>{{ .ID }}</td>
+                <td>{{ .Kind }}</td>
+                <td>{{ .Status }}{{ if .Pinned }} 📌{{ end }}{{ if ne .Priority "brief" }}<br><small>{{ .Priority }}</small>{{ end }}</td>
+                <td>
+                    <strong>{{ .Title }}</strong>
+                    {{ if or .Notes .Source }}
+                    <details>
+                        <summary><small>details</small></summary>
+                        {{ if .Notes }}<p style="white-space: pre-wrap">{{ .Notes }}</p>{{ end }}
+                        {{ if .Source }}<p><small>source: {{ .Source }}</small></p>{{ end }}
+                    </details>
+                    {{ end }}
+                </td>
+                <td>{{ if .DueAt }}{{ .DueAt }}{{ else }}&mdash;{{ end }}</td>
+                <td>{{ if .RemindAt }}{{ .RemindAt }}{{ else }}&mdash;{{ end }}</td>
+                <td>{{ .UpdatedAt }}</td>
+                <td>{{ if .SessionID }}<a href="/sessions/{{ .SessionID }}">session</a>{{ end }}</td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+{{ template "footer" . }}

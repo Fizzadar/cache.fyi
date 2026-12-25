@@ -17,6 +17,14 @@
             t{{ if .Tag }}/{{ .Tag }}{{ end }} | cache.fyi
         {{ else if eq .Section "search" }}
             search | cache.fyi
+        {{ else if eq .Section "sessions" }}
+            sessions | cache.fyi
+        {{ else if eq .Section "automations" }}
+            automations | cache.fyi
+        {{ else if eq .Section "tasks" }}
+            tasks | cache.fyi
+        {{ else if eq .Section "memories" }}
+            memories | cache.fyi
         {{ else }}
             h | cache.fyi
         {{ end }}
@@ -76,6 +84,14 @@
             <a href="/tags">tags</a>
             &middot;
             <a href="/stats">stats</a>
+            &middot;
+            <a href="/memories">memories</a>
+            &middot;
+            <a href="/tasks">tasks</a>
+            &middot;
+            <a href="/automations">automations</a>
+            &middot;
+            <a href="/sessions">sessions</a>
             &middot;
             <a href="/logout">logout</a>
         </div>
@@ -171,6 +187,7 @@
             <th>Created</th>
             <th>Processed</th>
             <th>Archived</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -193,7 +210,11 @@
             <td>
                 <div class="content-cell depth-{{ .Depth }}">
                     {{ if eq .Type "url" }}
-                    <strong><a href="{{ .URL }}">{{ if ge (len .URL) 50 }}{{ printf "%.50s" .URL }}...{{ else }}{{ .URL }}{{ end }}</a></strong>
+                    <strong><a href="{{ .URL }}">
+                        {{ if .Filename }}{{ .Filename }}{{ else }}
+                            {{ if ge (len .URL) 50 }}{{ printf "%.50s" .URL }}...{{ else }}{{ .URL }}{{ end }}
+                        {{ end }}
+                    </a></strong>
                     {{ else }}
                     {{ if .Filename }}<a href="/c/f/{{ .ID }}"><code>{{ .Filename }}</code></a>{{ else }}&mdash;{{ end }}
                     {{ end }}
@@ -206,6 +227,14 @@
             <td>{{ .PrettyCreatedAt }}</td>
             <td>{{ if .ProcessedAt }}{{ .PrettyProcessedAt }}{{ else }}&mdash;{{ end }}</td>
             <td>{{ if .ArchivedAt }}{{ .PrettyArchivedAt }}{{ else }}&mdash;{{ end }}</td>
+            <td>
+                {{ if not .HasChildren }}
+                <form method="POST" action="/content/delete" onsubmit="return confirm('Delete this content?');">
+                    <input type="hidden" name="id" value="{{ .ID }}" />
+                    <button type="submit">delete</button>
+                </form>
+                {{ end }}
+            </td>
         </tr>
         {{ end }}
     </tbody>

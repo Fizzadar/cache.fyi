@@ -7,8 +7,8 @@ import (
 	"path"
 	"strings"
 
-	_ "github.com/mattn/go-sqlite3"
 	"github.com/rs/zerolog"
+	_ "modernc.org/sqlite"
 
 	"github.com/fizzadar/cache.fyi/internal/config"
 )
@@ -50,6 +50,8 @@ type Database struct {
 	stmtListContentToProcess,
 	stmtListContentToArchive,
 	stmtSetContentLinkwardenID,
+	stmtDeleteContentTags,
+	stmtDeleteContent,
 
 	stmtListTags,
 	stmtCreateTag,
@@ -66,9 +68,17 @@ type Database struct {
 func NewDatabase(cfg config.CachefyiConfig, log zerolog.Logger) *Database {
 	log = log.With().Str("component", "database").Logger()
 
-	db, err := sql.Open("sqlite3", cfg.Database)
+	// The old mattn/go-sqlite3 DSN params (_fk, _journal_mode, ...) are silently
+	// ignored by modernc, which would drop WAL/foreign keys without any error.
+	for _, legacy := range []string{"_fk=", "_journal_mode=", "_sync=", "_busy_timeout=", "_vacuum="} {
+		if strings.Contains(cfg.Database, legacy) {
+			panic("database DSN uses legacy mattn param " + legacy + "; use _pragma=name(value), see config.yaml")
+		}
+	}
+
+	db, err := sql.Open("sqlite", cfg.Database)
 	if err != nil {
-		return nil
+		panic(err)
 	}
 
 	d := &Database{

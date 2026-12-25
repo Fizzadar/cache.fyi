@@ -9,6 +9,7 @@ import (
 
 	"github.com/fizzadar/cache.fyi/internal/config"
 	"github.com/fizzadar/cache.fyi/internal/database"
+	"github.com/fizzadar/cache.fyi/internal/hobmemory"
 	"github.com/fizzadar/cache.fyi/internal/types"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/hlog"
@@ -23,10 +24,11 @@ var static embed.FS
 const authHeaderKey = "Authorization"
 
 type Routes struct {
-	config config.CachefyiConfig
-	log    zerolog.Logger
-	db     *database.Database
-	server *http.Server
+	config   config.CachefyiConfig
+	log      zerolog.Logger
+	db       *database.Database
+	server   *http.Server
+	memories *hobmemory.Store // nil unless hobDatabase is set
 
 	errorTemplate,
 	getHomeTemplate,
@@ -38,6 +40,12 @@ type Routes struct {
 	listContentAutoTagsTemplate,
 	listPageAutoTagsTemplate,
 	getStatsTemplate,
+	listMemoriesTemplate,
+	listDeletedMemoriesTemplate,
+	listAutomationsTemplate,
+	listTasksTemplate,
+	listSessionsTemplate,
+	getSessionTemplate,
 	searchTemplate *template.Template
 }
 
@@ -60,6 +68,19 @@ func NewRoutes(cfg config.CachefyiConfig, log zerolog.Logger, db *database.Datab
 		panic(err)
 	} else if err := routes.initSearchTemplates(); err != nil {
 		panic(err)
+	}
+
+	if cfg.HobDatabase != "" {
+		if err := routes.initMemoriesTemplates(); err != nil {
+			panic(err)
+		}
+		store, err := hobmemory.Open(cfg.HobDatabase)
+		if err != nil {
+			// Don't take the wiki down because Hob's DB moved or its schema changed.
+			log.Error().Err(err).Msg("Hob memories unavailable; /memories disabled")
+		} else {
+			routes.memories = store
+		}
 	}
 
 	var err error
@@ -120,6 +141,7 @@ func NewRoutes(cfg config.CachefyiConfig, log zerolog.Logger, db *database.Datab
 	mux.HandleFunc("POST /content/autotags", authHandler(routes.CreateContentAutoTag))
 	mux.HandleFunc("POST /content/autotags/delete", authHandler(routes.DeleteContentAutoTag))
 	mux.HandleFunc("POST /content/tags", authHandler(routes.AddContentTags))
+	mux.HandleFunc("POST /content/delete", authHandler(routes.DeleteContent))
 	// mux.HandleFunc("POST /content/autotags/eval", authHandler(routes.EvalContentAutoTag))
 	mux.HandleFunc("GET /c/f/{id}", authHandler(routes.GetContentFile))
 
@@ -142,6 +164,16 @@ func NewRoutes(cfg config.CachefyiConfig, log zerolog.Logger, db *database.Datab
 
 	// Stats
 	mux.HandleFunc("GET /stats", authHandler(routes.GetStats))
+
+	// Hob memories (read-only)
+	if routes.memories != nil {
+		mux.HandleFunc("GET /memories", authHandler(routes.ListMemories))
+		mux.HandleFunc("GET /memories/deleted", authHandler(routes.ListDeletedMemories))
+		mux.HandleFunc("GET /automations", authHandler(routes.ListAutomations))
+		mux.HandleFunc("GET /tasks", authHandler(routes.ListTasks))
+		mux.HandleFunc("GET /sessions", authHandler(routes.ListSessions))
+		mux.HandleFunc("GET /sessions/{id}", authHandler(routes.GetSession))
+	}
 
 	// Search
 	mux.HandleFunc("GET /search", authHandler(routes.Search))

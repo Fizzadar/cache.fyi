@@ -1,0 +1,14 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide">{{ if .Session.Title }}{{ .Session.Title }}{{ else }}{{ .Session.ID }}{{ end }} <small>read-only</small></h1>
+    <p><small>{{ .Session.ID }} · {{ .Session.Kind }} · {{ .Session.Origin }}{{ if .Session.AutomationID.Valid }} · automation <a href="/sessions?automation={{ .Session.AutomationID.Int64 }}">#{{ .Session.AutomationID.Int64 }}</a>{{ end }} · {{ .Session.Model }} · {{ .Session.CreatedAt }} → {{ .Session.UpdatedAt }} · {{ .Session.Messages }} messages</small></p>
+    <p><a href="/sessions">← sessions</a></p>
+
+    {{ range .Messages }}
+    <h3>{{ .Role }} <small>{{ .CreatedAt }}</small></h3>
+    <pre style="white-space: pre-wrap">{{ .Text }}</pre>
+    {{ end }}
+</div>
+
+{{ template "footer" . }}

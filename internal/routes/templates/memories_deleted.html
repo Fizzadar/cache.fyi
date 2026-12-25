@@ -1,0 +1,27 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide">Deleted Hob memories ({{ len .Deletions }}) <small>read-only; restore with !mem restore &lt;n&gt;</small></h1>
+    <p><a href="/memories">back to memories</a></p>
+
+    <table class="wide">
+        <thead>
+            <tr><th>Deletion</th><th>Memory</th><th>Subject / key</th><th>Text</th><th>Caller</th><th>Reason</th><th>Deleted</th></tr>
+        </thead>
+        <tbody>
+            {{ range .Deletions }}
+            <tr>
+                <td>{{ .ID }}</td>
+                <td>#{{ .MemoryID }}</td>
+                <td>{{ .Subject }}{{ if .Key }} / {{ .Key }}{{ end }}</td>
+                <td>{{ .Text }}{{ if .Restored }} <em>(restored)</em>{{ end }}</td>
+                <td>{{ .Caller }}</td>
+                <td>{{ .Reason }}</td>
+                <td>{{ .DeletedAt }}</td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+{{ template "footer" . }}

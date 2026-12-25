@@ -23,8 +23,9 @@ type Content struct {
 
 	Data        []byte
 	ContentType *string
-	Filename    *string
-	SizeBytes   int
+	// Note: we use this for URL title as well
+	Filename  *string
+	SizeBytes int
 
 	CreatedAt   time.Time
 	ProcessedAt *time.Time

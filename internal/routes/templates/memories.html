@@ -1,0 +1,61 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide">Hob memories ({{ len .Memories }}) <small>read-only</small></h1>
+    <p>{{ .Rules }} rules shown (cap 15) · <a href="/memories?rules=1">rules only</a> · <a href="/memories/deleted">deleted</a></p>
+
+    <form action="/memories" method="GET">
+        <input type="text" name="q" placeholder="filter text..." value="{{ .Filter.Query }}" />
+        <select name="kind">
+            <option value="">all kinds</option>
+            {{ range .Kinds }}<option value="{{ . }}" {{ if eq . $.Filter.Kind }}selected{{ end }}>{{ . }}</option>{{ end }}
+        </select>
+        {{ if .Scopes }}<select name="scope">
+            <option value="">all scopes</option>
+            {{ range .Scopes }}<option value="{{ . }}" {{ if eq . $.Filter.Scope }}selected{{ end }}>{{ . }}</option>{{ end }}
+        </select>
+        <select name="subject">
+            <option value="">all subjects</option>
+            {{ range .Subjects }}<option value="{{ . }}" {{ if eq . $.Filter.Subject }}selected{{ end }}>{{ . }}</option>{{ end }}
+        </select>{{ end }}
+        <label><input type="checkbox" name="rules" value="1" {{ if .Filter.RulesOnly }}checked{{ end }} /> rules only</label>
+        <label><input type="checkbox" name="superseded" value="1" {{ if .Filter.Superseded }}checked{{ end }} /> include superseded</label>
+        <input type="hidden" name="sort" value="{{ .Filter.Sort }}" />
+        <button type="submit">filter</button>
+    </form>
+
+    <table class="wide">
+        <thead>
+            <tr>
+                <th><a href="?sort=id">ID</a></th>
+                <th><a href="?sort=kind">Kind</a></th>
+                <th><a href="?sort=-pinned">Pinned</a></th>
+                <th>Scope</th>
+                <th>Subject / key</th>
+                <th>Text</th>
+                <th><a href="?sort=-access">Used</a></th>
+                <th>Source</th>
+                <th><a href="?sort=-created">Created</a></th>
+                <th><a href="?sort=-updated">Updated</a></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .Memories }}
+            <tr>
+                <td>{{ .ID }}</td>
+                <td>{{ .Kind }}</td>
+                <td>{{ if .Pinned }}pinned{{ end }}</td>
+                <td>{{ .Scope }}</td>
+                <td>{{ .Subject }}{{ if .Key }} / {{ .Key }}{{ end }}</td>
+                <td>{{ .Text }}{{ if .SupersededBy.Valid }} <em>(superseded by #{{ .SupersededBy.Int64 }})</em>{{ end }}{{ if .Body }}<details><summary>body</summary><pre>{{ .Body }}</pre></details>{{ end }}</td>
+                <td>{{ if .AccessCount }}{{ .AccessCount }}{{ end }}</td>
+                <td>{{ .Source }}</td>
+                <td>{{ .CreatedAt }}</td>
+                <td>{{ .UpdatedAt }}</td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+{{ template "footer" . }}

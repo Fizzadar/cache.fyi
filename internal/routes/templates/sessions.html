@@ -1,0 +1,32 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide">Hob sessions ({{ len .Sessions }}) <small>read-only, newest 200</small></h1>
+
+    <form action="/sessions" method="GET">
+        <input type="text" name="q" placeholder="title or id..." value="{{ .Filter.Query }}" />
+        {{ if .Filter.AutomationID }}<input type="hidden" name="automation" value="{{ .Filter.AutomationID }}" />automation #{{ .Filter.AutomationID }} <a href="/sessions">clear</a>{{ end }}
+        <button type="submit">filter</button>
+    </form>
+
+    <table class="wide">
+        <thead>
+            <tr><th>Created</th><th>Title</th><th>Kind</th><th>Origin</th><th>Auto</th><th>Msgs</th><th>Model</th></tr>
+        </thead>
+        <tbody>
+            {{ range .Sessions }}
+            <tr>
+                <td>{{ .CreatedAt }}</td>
+                <td><a href="/sessions/{{ .ID }}">{{ if .Title }}{{ .Title }}{{ else }}{{ .ID }}{{ end }}</a></td>
+                <td>{{ .Kind }}</td>
+                <td>{{ .Origin }}</td>
+                <td>{{ if .AutomationID.Valid }}<a href="/sessions?automation={{ .AutomationID.Int64 }}">#{{ .AutomationID.Int64 }}</a>{{ end }}</td>
+                <td>{{ .Messages }}</td>
+                <td>{{ .Model }}</td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+{{ template "footer" . }}

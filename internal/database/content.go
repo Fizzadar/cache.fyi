@@ -95,6 +95,8 @@ const (
 		SET linkwarden_link_id = ?
 		WHERE id = ?
 	`
+	queryDeleteContentTags = `DELETE FROM content__tag WHERE content_id = ?`
+	queryDeleteContent     = `DELETE FROM content WHERE id = ?`
 )
 
 func (d *Database) initContentStatements() error {
@@ -131,6 +133,10 @@ func (d *Database) initContentStatements() error {
 	} else if d.stmtListContentToArchive, err = d.db.Prepare(queryListContentToArchive); err != nil {
 		return err
 	} else if d.stmtSetContentLinkwardenID, err = d.db.Prepare(querySetContentLinkwardenID); err != nil {
+		return err
+	} else if d.stmtDeleteContentTags, err = d.db.Prepare(queryDeleteContentTags); err != nil {
+		return err
+	} else if d.stmtDeleteContent, err = d.db.Prepare(queryDeleteContent); err != nil {
 		return err
 	}
 
@@ -239,11 +245,15 @@ func (d *Database) CreateContent(
 	return id, nil
 }
 
-func (d *Database) CreateURLContent(ctx context.Context, url string, tagIDs []int64, parentID *int64) (int64, error) {
+func (d *Database) CreateURLContent(ctx context.Context, url, title string, tagIDs []int64, parentID *int64) (int64, error) {
+	var filename *string
+	if title != "" {
+		filename = &title
+	}
 	hashStr := string(types.ContentTypeURL) + url
 	hashB := sha256.Sum256([]byte(hashStr))
 	hash := base64.RawURLEncoding.EncodeToString(hashB[:])
-	return d.CreateContent(ctx, types.ContentTypeURL, hash, url, nil, nil, nil, tagIDs, parentID)
+	return d.CreateContent(ctx, types.ContentTypeURL, hash, url, nil, nil, filename, tagIDs, parentID)
 }
 
 type ListContentOptions struct {
@@ -480,6 +490,30 @@ func (d *Database) SetContentLinkwardenID(ctx context.Context, contentID int64, 
 	}
 
 	if err := d.txCreateLog(tx, fmt.Sprintf("Set Linkwarden link ID for content: content_id=%d linkwarden_link_id=%s", contentID, linkwardenLinkID), nil, nil, &contentID, nil); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+func (d *Database) DeleteContent(ctx context.Context, id int64) error {
+	tx, err := d.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	// Delete tag associations first (no cascade)
+	if _, err := tx.StmtContext(ctx, d.stmtDeleteContentTags).ExecContext(ctx, id); err != nil {
+		return err
+	}
+
+	// Delete the content (content_data cascades automatically)
+	if _, err := tx.StmtContext(ctx, d.stmtDeleteContent).ExecContext(ctx, id); err != nil {
+		return err
+	}
+
+	if err := d.txCreateLog(tx, fmt.Sprintf("Delete content: content_id=%d", id), nil, nil, &id, nil); err != nil {
 		return err
 	}
 

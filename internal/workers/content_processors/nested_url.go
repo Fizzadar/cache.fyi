@@ -84,7 +84,8 @@ func (ncp *NestedURLContentProcessor) processHackerNewsURL(content *types.Conten
 	}
 
 	var data = struct {
-		URL string `json:"url"`
+		URL   string `json:"url"`
+		Title string `json:"title"`
 	}{}
 
 	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
@@ -94,7 +95,7 @@ func (ncp *NestedURLContentProcessor) processHackerNewsURL(content *types.Conten
 	}
 
 	ncp.log.Debug().Str("url", data.URL).Msg("Adding nested Hacker News URL")
-	if _, err := ncp.db.CreateURLContent(context.TODO(), data.URL, nil, &content.ID); err != nil {
+	if _, err := ncp.db.CreateURLContent(context.TODO(), data.URL, data.Title, nil, &content.ID); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE constraint failed: content.hash") {
 			ncp.log.Warn().Str("url", data.URL).Msg("Duplicate nested URL found in processing")
 			return nil

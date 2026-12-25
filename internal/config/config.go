@@ -12,6 +12,7 @@ type CachefyiConfig struct {
 	AuthHeader            string        `yaml:"authHeader"`
 	ListenAddr            string        `yaml:"listenAddr"`
 	ProcessInterval       time.Duration `yaml:"processInterval"`
+	HobDatabase           string        `yaml:"hobDatabase"` // optional, read-only
 	LinkwardenURL         string        `yaml:"linkwardenAPIURL"`
 	LinkwardenAPIToken    string        `yaml:"linkwardenAPIToken"`
 	LinwardenCollectionID int           `yaml:"linkwardenCollectionID"`

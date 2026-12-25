@@ -7,21 +7,21 @@ import (
 )
 
 type DatabaseStats struct {
-	PageSize              int64
-	PageCount             int64
-	DatabaseSize          int64
-	DatabaseSizeFormatted string
-	PageSizeFormatted     string
-	ContentCount          int64
-	PageRecordCount       int64
-	TagCount              int64
-	FreelistPages         int64
-	SchemaVersion         string
-	DatabaseFilename      string
-	ContentFilesSize      int64
+	PageSize                  int64
+	PageCount                 int64
+	DatabaseSize              int64
+	DatabaseSizeFormatted     string
+	PageSizeFormatted         string
+	ContentCount              int64
+	PageRecordCount           int64
+	TagCount                  int64
+	FreelistPages             int64
+	SchemaVersion             string
+	DatabaseFilename          string
+	ContentFilesSize          int64
 	ContentFilesSizeFormatted string
-	ContentItemsByType    map[string]int64
-	TotalPageWords        int64
+	ContentItemsByType        map[string]int64
+	TotalPageWords            int64
 }
 
 func (d *Database) GetStats(ctx context.Context) (*DatabaseStats, error) {
