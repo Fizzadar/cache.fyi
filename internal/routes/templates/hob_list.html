@@ -1,0 +1,37 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide"><a href="/hob">hob</a> &raquo; {{ .Listing.Table }} ({{ .Listing.Total }}) <small>read-only</small></h1>
+
+    <form action="/hob/{{ .Listing.Table }}" method="GET">
+        <input type="text" name="q" placeholder="search all columns..." value="{{ .Query.Search }}" />
+        {{ if .Query.Column }}
+        <input type="hidden" name="column" value="{{ .Query.Column }}" />
+        <input type="hidden" name="value" value="{{ .Query.Value }}" />
+        {{ end }}
+        <button type="submit">search</button>
+    </form>
+    {{ if .Query.Column }}
+    <p class="wide">where <code>{{ .Query.Column }} = {{ .Query.Value }}</code> &middot; <a href="/hob/{{ .Listing.Table }}">clear</a></p>
+    {{ end }}
+
+    <div class="hob-scroll">
+        <table>
+            <thead><tr><th></th>{{ range .Listing.Columns }}<th>{{ . }}</th>{{ end }}</tr></thead>
+            <tbody>
+                {{ range .Listing.Rows }}
+                <tr>
+                    <td><a href="{{ rowURL $.Listing.Table .Key }}">view</a></td>
+                    {{ range .Cells }}
+                    <td>{{ if .Null }}&mdash;{{ else if .RefTable }}<a href="{{ rowURL .RefTable .Value }}">{{ .Value }}</a>{{ else }}{{ .Value }}{{ end }}</td>
+                    {{ end }}
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="wide">{{ if .Prev }}<a href="{{ .Prev }}">&laquo; previous</a>{{ end }} {{ if .Next }}<a href="{{ .Next }}">next &raquo;</a>{{ end }}</p>
+</div>
+
+{{ template "footer" . }}

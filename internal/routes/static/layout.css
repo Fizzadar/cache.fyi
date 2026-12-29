@@ -337,3 +337,18 @@ h1 {
         }
     }
 }
+.hob-scroll {
+    width: 100%;
+    overflow-x: auto;
+
+    td {
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+}
+
+pre.hob-value {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 4px;
+}

@@ -240,46 +240,6 @@ func (s *Store) distinct(ctx context.Context, q string) ([]string, error) {
 	return out, rows.Err()
 }
 
-type Automation struct {
-	ID        int64
-	Name      string
-	Kind      string
-	Schedule  string
-	Prompt    string
-	Enabled   bool
-	Quiet     bool
-	CreatedBy string
-	LastRunAt string
-	NextRunAt string
-	CreatedAt string
-}
-
-// Automations lists Hob's scheduled automations, read-only.
-func (s *Store) Automations(ctx context.Context) ([]Automation, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, name, kind, schedule_type, COALESCE(cron,''), COALESCE(run_at,''), COALESCE(prompt,''), enabled, quiet, created_by, COALESCE(last_run_at,''), COALESCE(next_run_at,''), created_at FROM automations ORDER BY id`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []Automation
-	for rows.Next() {
-		var a Automation
-		var cron, runAt string
-		var enabled, quiet int
-		if err := rows.Scan(&a.ID, &a.Name, &a.Kind, &a.Schedule, &cron, &runAt, &a.Prompt, &enabled, &quiet, &a.CreatedBy, &a.LastRunAt, &a.NextRunAt, &a.CreatedAt); err != nil {
-			return nil, err
-		}
-		if cron != "" {
-			a.Schedule = cron + " (UTC)"
-		} else if runAt != "" {
-			a.Schedule = "once at " + runAt
-		}
-		a.Enabled, a.Quiet = enabled != 0, quiet != 0
-		out = append(out, a)
-	}
-	return out, rows.Err()
-}
-
 type Session struct {
 	ID           string
 	Kind         string

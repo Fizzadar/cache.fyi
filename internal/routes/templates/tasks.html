@@ -36,7 +36,7 @@
         <tbody>
             {{ range .Tasks }}
             <tr{{ if or (eq .Status "done") (eq .Status "cancelled") }} style="opacity: 0.6"{{ end }}>
-                <td>{{ .ID }}</td>
+                <td><a href="/hob/tasks/{{ .ID }}">{{ .ID }}</a></td>
                 <td>{{ .Kind }}</td>
                 <td>{{ .Status }}{{ if .Pinned }} 📌{{ end }}{{ if ne .Priority "brief" }}<br><small>{{ .Priority }}</small>{{ end }}</td>
                 <td>

@@ -20,10 +20,6 @@ func (rt *Routes) initMemoriesTemplates() error {
 	if err != nil {
 		return err
 	}
-	rt.listAutomationsTemplate, err = template.ParseFS(templates, "templates/automations.html", "templates/base.html")
-	if err != nil {
-		return err
-	}
 	rt.listTasksTemplate, err = template.ParseFS(templates, "templates/tasks.html", "templates/base.html")
 	if err != nil {
 		return err
@@ -33,7 +29,10 @@ func (rt *Routes) initMemoriesTemplates() error {
 		return err
 	}
 	rt.getSessionTemplate, err = template.ParseFS(templates, "templates/session.html", "templates/base.html")
-	return err
+	if err != nil {
+		return err
+	}
+	return rt.initHobTemplates()
 }
 
 // ListMemories shows Hob's memories, read-only. Only registered when hobDatabase is configured.
@@ -89,19 +88,6 @@ func (rt *Routes) ListDeletedMemories(w http.ResponseWriter, r *http.Request) {
 		Section   string
 		Deletions []hobmemory.Deletion
 	}{"memories", ds})
-}
-
-// ListAutomations shows Hob's automations and their prompts, read-only.
-func (rt *Routes) ListAutomations(w http.ResponseWriter, r *http.Request) {
-	autos, err := rt.memories.Automations(r.Context())
-	if err != nil {
-		rt.unknownErrorResponse(w, r, "Error reading Hob automations", err)
-		return
-	}
-	templateResponse(w, http.StatusOK, rt.listAutomationsTemplate, struct {
-		Section     string
-		Automations []hobmemory.Automation
-	}{"automations", autos})
 }
 
 // ListSessions shows Hob sessions, read-only.

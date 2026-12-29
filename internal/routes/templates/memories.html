@@ -42,7 +42,7 @@
         <tbody>
             {{ range .Memories }}
             <tr>
-                <td>{{ .ID }}</td>
+                <td><a href="/hob/memories/{{ .ID }}">{{ .ID }}</a></td>
                 <td>{{ .Kind }}</td>
                 <td>{{ if .Pinned }}pinned{{ end }}</td>
                 <td>{{ .Scope }}</td>

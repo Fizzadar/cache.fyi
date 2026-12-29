@@ -42,7 +42,9 @@ type Routes struct {
 	getStatsTemplate,
 	listMemoriesTemplate,
 	listDeletedMemoriesTemplate,
-	listAutomationsTemplate,
+	hobTablesTemplate,
+	hobListTemplate,
+	hobRecordTemplate,
 	listTasksTemplate,
 	listSessionsTemplate,
 	getSessionTemplate,
@@ -169,7 +171,10 @@ func NewRoutes(cfg config.CachefyiConfig, log zerolog.Logger, db *database.Datab
 	if routes.memories != nil {
 		mux.HandleFunc("GET /memories", authHandler(routes.ListMemories))
 		mux.HandleFunc("GET /memories/deleted", authHandler(routes.ListDeletedMemories))
-		mux.HandleFunc("GET /automations", authHandler(routes.ListAutomations))
+		mux.Handle("GET /automations", authHandler(http.RedirectHandler("/hob/automations", http.StatusSeeOther).ServeHTTP))
+		mux.HandleFunc("GET /hob", authHandler(routes.ListHobTables))
+		mux.HandleFunc("GET /hob/{table}", authHandler(routes.ListHobRows))
+		mux.HandleFunc("GET /hob/{table}/{key}", authHandler(routes.GetHobRow))
 		mux.HandleFunc("GET /tasks", authHandler(routes.ListTasks))
 		mux.HandleFunc("GET /sessions", authHandler(routes.ListSessions))
 		mux.HandleFunc("GET /sessions/{id}", authHandler(routes.GetSession))

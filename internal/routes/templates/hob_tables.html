@@ -1,0 +1,16 @@
+{{ template "header" . }}
+
+<div class="wrapper">
+    <h1 class="wide">Hob <small>read-only</small></h1>
+
+    <table class="wide">
+        <thead><tr><th>Table</th><th>Rows</th></tr></thead>
+        <tbody>
+            {{ range .Tables }}
+            <tr><td><a href="/hob/{{ .Name }}">{{ .Name }}</a></td><td>{{ .Rows }}</td></tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+{{ template "footer" . }}

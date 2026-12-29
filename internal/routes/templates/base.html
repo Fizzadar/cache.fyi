@@ -19,8 +19,8 @@
             search | cache.fyi
         {{ else if eq .Section "sessions" }}
             sessions | cache.fyi
-        {{ else if eq .Section "automations" }}
-            automations | cache.fyi
+        {{ else if eq .Section "hob" }}
+            hob | cache.fyi
         {{ else if eq .Section "tasks" }}
             tasks | cache.fyi
         {{ else if eq .Section "memories" }}
@@ -89,9 +89,13 @@
             &middot;
             <a href="/tasks">tasks</a>
             &middot;
-            <a href="/automations">automations</a>
+            <a href="/hob/automations">desks</a>
+            &middot;
+            <a href="/hob/jobs">jobs</a>
             &middot;
             <a href="/sessions">sessions</a>
+            &middot;
+            <a href="/hob">hob</a>
             &middot;
             <a href="/logout">logout</a>
         </div>
@@ -101,7 +105,7 @@
 
 {{ define "footer" }}
     <footer class="wrapper">
-        <a href="/logout">logout</a>
+        <a href="/hob">hob</a> &middot; <a href="/logout">logout</a>
     </footer>
 
     <script src="/static/overtype.min.js"></script>
