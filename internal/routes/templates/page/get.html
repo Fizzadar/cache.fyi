@@ -1,84 +1,66 @@
 {{ template "header" . }}
-
-<div class="wrapper">
-    <div class="quarter">
+<div class="read">
+    <div class="doc">
+        <div class="crumbs">{{ range $i, $c := .Crumbs }}{{ if $i }} / {{ end }}<a href="/p{{ $c.Path }}">{{ $c.Name }}</a>{{ end }}</div>
+        <div class="head">
+            <h1>{{ if .Page }}{{ or .Page.Title .Path }}{{ else }}New page{{ end }}</h1>
+            {{ if .Page }}<button type="button" data-edit-toggle>Edit <kbd>E</kbd></button>{{ end }}
+        </div>
         {{ if .Page }}
-            {{ if .OtherPagesByTag }}
-            {{ range $key, $value := .OtherPagesByTag }}
-                <h3>#{{ $key }} Pages</h3>
-                <ul>
-                    {{ range $value }}
-                    {{ if eq .Path $.Page.Path }}
-                    <li>{{ .Path }}</li>
-                    {{ else }}
-                    <li><a href="/p/{{ .Path }}">{{ .Path }}</a></li>
-                    {{ end }}
-                    {{ end }}
-                </ul>
-            {{ end }}
-            {{ end }}
-
-            <h3>Tags</h3>
-            <ul>
-                {{ range .Page.Tags }}
-                    <li>
-                        <a href="/t/{{ . }}">#{{ . }}</a>
-                        <form id="delete-tag-form" method="POST" action="/pages/tags/delete">
-                            <input type="hidden" name="tag" value="{{ . }}" />
-                            <input type="hidden" name="pageID" value="{{ $.Page.ID }}" />
-                            <button type="submit">delete</button>
-                        </form>
-                    </li>
-                {{ end }}
-            </ul>
-
-            <form id="add-tag-form" class="wide" method="POST" action="/pages/tags">
-                <input type="hidden" name="pageID" value="{{ .Page.ID }}" />
-                <select name="tag">
-                    <option value="" disabled selected>Select tag</option>
-                {{ range .Tags }}
-                    <option value="{{ .ID }}">{{ .Name }}</option>
-                {{ end }}
-                    <option value="NEW">Add new tag..</option>
-                </select>
-                <input id="new-tag" type="text" name="tagName" placeholder="new tag name..." />
-                <button type="submit">Add tag to page</button>
+        <div class="meta">
+            {{ range .Page.Tags }}
+            <form class="tag" method="POST" action="/pages/tags/delete" data-confirm="Remove this tag?">
+                <input type="hidden" name="tag" value="{{ . }}">
+                <input type="hidden" name="pageID" value="{{ $.Page.ID }}">
+                <a href="/t/{{ . }}">#{{ . }}</a><button type="submit" title="Remove tag">&times;</button>
             </form>
+            {{ end }}
+            <details class="add">
+                <summary>+ tag</summary>
+                <form class="tag-form" method="POST" action="/pages/tags">
+                    <input type="hidden" name="pageID" value="{{ .Page.ID }}">
+                    <select name="tag" required>
+                        <option value="" disabled selected>Select tag</option>
+                        {{ range .Tags }}<option value="{{ .ID }}">{{ .Name }}</option>{{ end }}
+                        <option value="NEW">Add new tag&hellip;</option>
+                    </select>
+                    <input class="new-tag" type="text" name="tagName" placeholder="new tag name">
+                    <button type="submit">Add</button>
+                </form>
+            </details>
+            <span>{{ if .Page.UpdatedAt }}edited {{ .Page.UpdatedAt.Format "2 Jan 2006" }}{{ else }}created {{ .Page.CreatedAt.Format "2 Jan 2006" }}{{ end }}{{ if .Page.Pinned }} &middot; pinned{{ end }}</span>
+        </div>
+        {{ end }}
+
+        <article id="content-view" class="prose" {{ if not .Page }}hidden{{ end }}>{{ .HTMLContent }}</article>
+
+        <form id="content-edit" method="POST" action="" {{ if .Page }}hidden{{ end }}>
+            <div class="edit-bar">
+                <input type="text" name="title" placeholder="Page title&hellip;" value="{{ if .Page }}{{ .Page.Title }}{{ end }}">
+                <label><input type="checkbox" name="pinned" {{ if and .Page .Page.Pinned }}checked{{ end }}> Pinned</label>
+                <button type="submit" class="primary">Save</button>
+            </div>
+            <div id="editor" data-content="{{ if .Page }}{{ .Page.Content }}{{ end }}"></div>
+        </form>
+    </div>
+
+    <div class="rail">
+        {{ if .Contents }}
+        <h6>On this page</h6>
+        {{ range .Contents }}<a href="#{{ .ID }}">{{ .Text }}</a>{{ end }}
+        {{ end }}
+        {{ if .Nearby }}
+        <h6>Nearby</h6>
+        {{ range .Nearby }}<a href="/p{{ .Path }}" {{ if .Current }}class="on"{{ end }}>{{ .Name }}</a>{{ end }}
+        {{ end }}
+        {{ range $tag, $pages := .OtherPagesByTag }}
+        <details>
+            <summary>#{{ $tag }} pages</summary>
+            {{ range $pages }}<a href="/p{{ .Path }}">{{ .Path }}</a>{{ end }}
+        </details>
         {{ end }}
     </div>
-
-    <div class="three-quarter">
-        <a id="enable-content-view">view</a> &middot; <a id="enable-content-edit">edit</a>
-
-        <div id="content-edit">
-            <form method="POST" action="">
-                <input type="text" name="title" placeholder="Page title..." value="{{ if .Page }}{{ .Page.Title }}{{ end }}" />
-
-                <label for="pinned">Pinned</label>
-                <input type="checkbox" id="pinned" name="pinned" {{ if and .Page .Page.Pinned }}checked{{ end }} />
-
-                <div id="editor"></div>
-                <script type="text/javascript">
-                    document.addEventListener("DOMContentLoaded", function() {
-                        const [editor] = new OverType("#editor", {
-                            // autoResize: true,
-                            // minHeight: "600px",
-                            theme: "cave",
-                            textareaProps: {
-                                name: "content",
-                            },
-                        });
-                        editor.setValue("{{ if .Page }}{{ .Page.Content }}{{ end }}")
-                    });
-                </script>
-                <button type="submit">Update</button>
-            </form>
-        </div>
-        <div id="content-view">
-            {{ if .Page }}<h1 id="content-title">{{ .Page.Title }}</h1>{{ end }}
-            {{ .HTMLContent }}
-        </div>
-    </div>
 </div>
-
+<script src="/static/overtype.min.js"></script>
+<script src="/static/editor.js"></script>
 {{ template "footer" . }}

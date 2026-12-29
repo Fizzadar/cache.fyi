@@ -1,13 +1,10 @@
 {{ template "header" . }}
-
-<div class="wrapper">
-    <h1 class="wide">
-        Pages ({{ len .Pages }})
-        <nav>
-            <a href="/pages/autotags">autotags</a>
-        </nav>
-    </h1>
-    {{ template "page-table" .Pages }}
+<div class="wrap">
+    <div class="head"><h1>Pages</h1><a class="btn" href="/pages/autotags">Auto tags</a></div>
+    <p class="sub">{{ .Count }} pages</p>
+    {{ range .Groups }}
+    <h6>{{ .Name }}</h6>
+    {{ template "page-list" .Pages }}
+    {{ end }}
 </div>
-
 {{ template "footer" . }}

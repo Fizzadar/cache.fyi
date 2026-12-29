@@ -1,14 +1,16 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide">{{ if .Session.Title }}{{ .Session.Title }}{{ else }}{{ .Session.ID }}{{ end }} <small>read-only</small></h1>
-    <p class="wide"><a href="/hob/sessions/{{ .Session.ID }}">all session data</a></p>
+<div class="wrap">
+    <h1>{{ if .Session.Title }}{{ .Session.Title }}{{ else }}{{ .Session.ID }}{{ end }} <small>read-only</small></h1>
+    <p class="sub"><a href="/hob/sessions/{{ .Session.ID }}">all session data</a></p>
     <p><small>{{ .Session.ID }} · {{ .Session.Kind }} · {{ .Session.Origin }}{{ if .Session.AutomationID.Valid }} · automation <a href="/sessions?automation={{ .Session.AutomationID.Int64 }}">#{{ .Session.AutomationID.Int64 }}</a>{{ end }} · {{ .Session.Model }} · {{ .Session.CreatedAt }} → {{ .Session.UpdatedAt }} · {{ .Session.Messages }} messages</small></p>
     <p><a href="/sessions">← sessions</a></p>
 
     {{ range .Messages }}
-    <h3>{{ .Role }} <small>{{ .CreatedAt }}</small></h3>
-    <pre style="white-space: pre-wrap">{{ .Text }}</pre>
+    <section class="card message {{ .Role }}">
+    <h6>{{ .Role }} &middot; {{ .CreatedAt }}</h6>
+    <pre class="pre">{{ .Text }}</pre>
+    </section>
     {{ end }}
 </div>
 

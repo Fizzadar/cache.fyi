@@ -3,7 +3,6 @@ package routes
 import (
 	"database/sql"
 	"errors"
-	"html/template"
 	"net/http"
 	"strconv"
 
@@ -12,23 +11,23 @@ import (
 
 func (rt *Routes) initMemoriesTemplates() error {
 	var err error
-	rt.listMemoriesTemplate, err = template.ParseFS(templates, "templates/memories.html", "templates/base.html")
+	rt.listMemoriesTemplate, err = rt.parse("templates/memories.html")
 	if err != nil {
 		return err
 	}
-	rt.listDeletedMemoriesTemplate, err = template.ParseFS(templates, "templates/memories_deleted.html", "templates/base.html")
+	rt.listDeletedMemoriesTemplate, err = rt.parse("templates/memories_deleted.html")
 	if err != nil {
 		return err
 	}
-	rt.listTasksTemplate, err = template.ParseFS(templates, "templates/tasks.html", "templates/base.html")
+	rt.listTasksTemplate, err = rt.parse("templates/tasks.html")
 	if err != nil {
 		return err
 	}
-	rt.listSessionsTemplate, err = template.ParseFS(templates, "templates/sessions.html", "templates/base.html")
+	rt.listSessionsTemplate, err = rt.parse("templates/sessions.html")
 	if err != nil {
 		return err
 	}
-	rt.getSessionTemplate, err = template.ParseFS(templates, "templates/session.html", "templates/base.html")
+	rt.getSessionTemplate, err = rt.parse("templates/session.html")
 	if err != nil {
 		return err
 	}

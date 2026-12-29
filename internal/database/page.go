@@ -399,3 +399,25 @@ func (d *Database) DeletePageAutoTag(id int) error {
 
 	return tx.Commit()
 }
+
+func (d *Database) ListRecentPages(ctx context.Context, limit int) ([]*types.Page, error) {
+	rows, err := d.db.QueryContext(ctx, queryGetPageBase+`
+		GROUP BY p.id
+		ORDER BY COALESCE(p.updated_at, p.created_at) DESC
+		LIMIT ?
+	`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var pages []*types.Page
+	for rows.Next() {
+		page, err := scanPageRow(rows)
+		if err != nil {
+			return nil, err
+		}
+		pages = append(pages, page)
+	}
+	return pages, rows.Err()
+}

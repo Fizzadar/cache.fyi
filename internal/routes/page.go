@@ -3,6 +3,7 @@ package routes
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"html/template"
 
@@ -13,22 +14,56 @@ import (
 func (rt *Routes) initPageTemplates() error {
 	var err error
 
-	rt.getPageTemplate, err = template.ParseFS(templates, "templates/page/get.html", "templates/base.html")
+	rt.getPageTemplate, err = rt.parse("templates/page/get.html")
 	if err != nil {
 		return err
 	}
 
-	rt.listAllPagesPageTemplate, err = template.ParseFS(templates, "templates/page/list.html", "templates/base.html")
+	rt.listAllPagesPageTemplate, err = rt.parse("templates/page/list.html")
 	if err != nil {
 		return err
 	}
 
-	rt.listPageAutoTagsTemplate, err = template.ParseFS(templates, "templates/page/autotags.html", "templates/base.html")
+	rt.listPageAutoTagsTemplate, err = rt.parse("templates/page/autotags.html")
 	if err != nil {
 		return err
 	}
 
 	return nil
+}
+
+type pageGroup struct {
+	Name  string
+	Pages []*types.Page
+}
+
+// groupPages groups path-sorted pages by their first path segment; loners go last.
+func groupPages(pages []*types.Page) []pageGroup {
+	var groups []pageGroup
+	byName := map[string]int{}
+	for _, p := range pages {
+		name, _, _ := strings.Cut(strings.TrimPrefix(p.Path, "/"), "/")
+		n, ok := byName[name]
+		if !ok {
+			n = len(groups)
+			byName[name] = n
+			groups = append(groups, pageGroup{Name: name})
+		}
+		groups[n].Pages = append(groups[n].Pages, p)
+	}
+	other := pageGroup{Name: "other"}
+	out := groups[:0]
+	for _, g := range groups {
+		if len(g.Pages) == 1 {
+			other.Pages = append(other.Pages, g.Pages[0])
+		} else {
+			out = append(out, g)
+		}
+	}
+	if len(other.Pages) > 0 {
+		out = append(out, other)
+	}
+	return out
 }
 
 func (rt *Routes) ListAllPages(w http.ResponseWriter, r *http.Request) {
@@ -39,10 +74,10 @@ func (rt *Routes) ListAllPages(w http.ResponseWriter, r *http.Request) {
 	}
 
 	templateResponse(w, http.StatusOK, rt.listAllPagesPageTemplate, struct {
-		Section    string
-		Subsection string
-		Pages      []*types.Page
-	}{"pages", "", pages})
+		Section string
+		Count   int
+		Groups  []pageGroup
+	}{"pages", len(pages), groupPages(pages)})
 }
 
 func (rt *Routes) RedirectToPageByID(w http.ResponseWriter, r *http.Request) {
@@ -116,6 +151,13 @@ func (rt *Routes) GetPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	html, toc := outline(html)
+	all, err := rt.db.ListPages(r.Context())
+	if err != nil {
+		rt.unknownErrorResponse(w, r, "Error fetching pages", err)
+		return
+	}
+
 	templateResponse(w, http.StatusOK, rt.getPageTemplate, struct {
 		Section         string
 		Path            string
@@ -123,7 +165,10 @@ func (rt *Routes) GetPage(w http.ResponseWriter, r *http.Request) {
 		HTMLContent     template.HTML
 		Tags            []types.Tag
 		OtherPagesByTag map[string][]*types.Page
-	}{"page", path, page, html, tags, otherPagesByTag})
+		Crumbs          []crumb
+		Contents        []heading
+		Nearby          []nearbyPage
+	}{"page", path, page, html, tags, otherPagesByTag, crumbs(path), toc, nearby(all, path)})
 }
 
 func (rt *Routes) CreateOrUpsertPage(w http.ResponseWriter, r *http.Request) {

@@ -1,11 +1,11 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide">Search</h1>
+<div class="wrap wide">
+    <h1>Search</h1>
 
-    <form method="GET" action="/search" class="wide">
+    <form method="GET" action="/search" class="filters">
         <input type="text" name="q" value="{{ .Query }}" placeholder="Search pages, content, and tags..." autofocus />
-        <input type="number" name="l" value="{{ .Limit }}" />
+        <input type="number" name="l" value="{{ .Limit }}" aria-label="Limit" class="short" />
         <button type="submit">Search</button>
     </form>
 
@@ -13,7 +13,7 @@
         {{ if or .Results.Pages .Results.Content .Results.Tags }}
             {{ if .Results.Tags }}
             <div class="wide">
-                <h2>Tags ({{ len .Results.Tags }})</h2>
+                <h6>Tags ({{ len .Results.Tags }})</h6>
                 <div>
                     {{ range .Results.Tags }}
                         <a href="/t/{{ .Name }}" class="tag">#{{ .Name }}</a>
@@ -24,15 +24,15 @@
 
             {{ if .Results.Pages }}
             <div class="wide">
-                <h2>Pages ({{ len .Results.Pages }})</h2>
-                {{ template "page-table" .Results.Pages }}
+                <h6>Pages ({{ len .Results.Pages }})</h6>
+                {{ template "page-list" .Results.Pages }}
             </div>
             {{ end }}
 
             {{ if .Results.Content }}
             <div class="wide">
-                <h2>URL Content ({{ len .Results.Content }})</h2>
-                {{ template "content-table" .Results.Content }}
+                <h6>Links ({{ len .Results.Content }})</h6>
+                {{ template "item-list" (items .Results.Content) }}
             </div>
             {{ end }}
         {{ else }}

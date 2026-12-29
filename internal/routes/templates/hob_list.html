@@ -1,9 +1,9 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide"><a href="/hob">hob</a> &raquo; {{ .Listing.Table }} ({{ .Listing.Total }}) <small>read-only</small></h1>
+<div class="wrap wide">
+    <h1><a href="/hob">hob</a> &raquo; {{ .Listing.Table }} ({{ .Listing.Total }}) <small>read-only</small></h1>
 
-    <form action="/hob/{{ .Listing.Table }}" method="GET">
+    <form action="/hob/{{ .Listing.Table }}" method="GET" class="filters">
         <input type="text" name="q" placeholder="search all columns..." value="{{ .Query.Search }}" />
         {{ if .Query.Column }}
         <input type="hidden" name="column" value="{{ .Query.Column }}" />
@@ -12,10 +12,10 @@
         <button type="submit">search</button>
     </form>
     {{ if .Query.Column }}
-    <p class="wide">where <code>{{ .Query.Column }} = {{ .Query.Value }}</code> &middot; <a href="/hob/{{ .Listing.Table }}">clear</a></p>
+    <p>where <code>{{ .Query.Column }} = {{ .Query.Value }}</code> &middot; <a href="/hob/{{ .Listing.Table }}">clear</a></p>
     {{ end }}
 
-    <div class="hob-scroll">
+    <div class="table card values">
         <table>
             <thead><tr><th></th>{{ range .Listing.Columns }}<th>{{ . }}</th>{{ end }}</tr></thead>
             <tbody>
@@ -31,7 +31,7 @@
         </table>
     </div>
 
-    <p class="wide">{{ if .Prev }}<a href="{{ .Prev }}">&laquo; previous</a>{{ end }} {{ if .Next }}<a href="{{ .Next }}">next &raquo;</a>{{ end }}</p>
+    <p class="pager">{{ if .Prev }}<a href="{{ .Prev }}">&laquo; previous</a>{{ end }} {{ if .Next }}<a href="{{ .Next }}">next &raquo;</a>{{ end }}</p>
 </div>
 
 {{ template "footer" . }}

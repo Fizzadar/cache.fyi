@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"html/template"
 	"net/http"
 	"strconv"
 
@@ -11,7 +10,7 @@ import (
 func (rt *Routes) initSearchTemplates() error {
 	var err error
 
-	rt.searchTemplate, err = template.ParseFS(templates, "templates/search.html", "templates/base.html")
+	rt.searchTemplate, err = rt.parse("templates/search.html")
 	if err != nil {
 		return err
 	}

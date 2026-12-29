@@ -1,15 +1,15 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide">Hob sessions ({{ len .Sessions }}) <small>read-only, newest 200</small></h1>
+<div class="wrap wide">
+    <h1>Hob sessions ({{ len .Sessions }}) <small>read-only, newest 200</small></h1>
 
-    <form action="/sessions" method="GET">
+    <form action="/sessions" method="GET" class="filters">
         <input type="text" name="q" placeholder="title or id..." value="{{ .Filter.Query }}" />
         {{ if .Filter.AutomationID }}<input type="hidden" name="automation" value="{{ .Filter.AutomationID }}" />automation #{{ .Filter.AutomationID }} <a href="/sessions">clear</a>{{ end }}
         <button type="submit">filter</button>
     </form>
 
-    <table class="wide">
+    <div class="table card"><table>
         <thead>
             <tr><th>Created</th><th>Title</th><th>Kind</th><th>Origin</th><th>Auto</th><th>Msgs</th><th>Model</th></tr>
         </thead>
@@ -26,7 +26,7 @@
             </tr>
             {{ end }}
         </tbody>
-    </table>
+    </table></div>
 </div>
 
 {{ template "footer" . }}

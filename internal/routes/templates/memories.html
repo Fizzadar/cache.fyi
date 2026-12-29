@@ -1,10 +1,10 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide">Hob memories ({{ len .Memories }}) <small>read-only</small></h1>
+<div class="wrap wide">
+    <h1>Hob memories ({{ len .Memories }}) <small>read-only</small></h1>
     <p>{{ .Rules }} rules shown (cap 15) · <a href="/memories?rules=1">rules only</a> · <a href="/memories/deleted">deleted</a></p>
 
-    <form action="/memories" method="GET">
+    <form action="/memories" method="GET" class="filters">
         <input type="text" name="q" placeholder="filter text..." value="{{ .Filter.Query }}" />
         <select name="kind">
             <option value="">all kinds</option>
@@ -24,7 +24,7 @@
         <button type="submit">filter</button>
     </form>
 
-    <table class="wide">
+    <div class="table card"><table>
         <thead>
             <tr>
                 <th><a href="?sort=id">ID</a></th>
@@ -55,7 +55,7 @@
             </tr>
             {{ end }}
         </tbody>
-    </table>
+    </table></div>
 </div>
 
 {{ template "footer" . }}

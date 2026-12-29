@@ -1,317 +1,124 @@
-{{ define "header" }}
-<!DOCTYPE html>
-<html>
+{{ define "header" }}<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="darkreader-lock">
-
-    <link rel="stylesheet" type="text/css" href="/static/layout.css" />
-
+    <script src="/static/theme.js"></script>
+    <link rel="stylesheet" href="/static/layout.css">
     <title>
-        {{ if eq .Section "page" }}
-            p{{ if .Page }}{{ .Page.Title }} | {{ .Page.Path }}{{ end }} | cache.fyi
-        {{ else if eq .Section "content" }}
-            c | cache.fyi
-        {{ else if eq .Section "tags" }}
-            t{{ if .Tag }}/{{ .Tag }}{{ end }} | cache.fyi
-        {{ else if eq .Section "search" }}
-            search | cache.fyi
-        {{ else if eq .Section "sessions" }}
-            sessions | cache.fyi
-        {{ else if eq .Section "hob" }}
-            hob | cache.fyi
-        {{ else if eq .Section "tasks" }}
-            tasks | cache.fyi
-        {{ else if eq .Section "memories" }}
-            memories | cache.fyi
-        {{ else }}
-            h | cache.fyi
-        {{ end }}
-    </title>
+        {{- if eq .Section "page" }}{{ if .Page }}{{ .Page.Title }} | {{ .Page.Path }}{{ else }}new page{{ end }}
+        {{- else if eq .Section "content" }}library
+        {{- else if eq .Section "tags" }}tags{{ if .Tag }}/{{ .Tag }}{{ end }}
+        {{- else }}{{ .Section }}{{ end }} | cache.fyi</title>
 </head>
 <body>
-<header class="wrapper">
+{{ $nav := nav }}
+<div class="topbar">
+    <button type="button" data-menu aria-label="Menu">&#9776;</button>
+    <a class="logo" href="/">cache<b>.</b>fyi</a>
+    <button type="button" data-palette aria-label="Search">&#8981;</button>
+</div>
+<aside id="sidebar">
+    <a class="logo" href="/">cache<b>.</b>fyi</a>
+    <button type="button" class="search" data-palette>Search or jump to&hellip; <kbd>&#8984;K</kbd></button>
     <nav>
-        <div>
-            <code>cache.fyi</code>
-            <a href="/">home</a>
-            {{ if eq .Section "page" }}
-                &raquo; {{ if ne .Path "/" }}
-                    <a href="/pages">pages</a> &raquo;
-                    {{ if .Page }}{{ .Page.Path }}{{ else }}new page{{ end }}
-                {{ else }}
-                    pages
-                {{ end }}
-            {{ end }}
-
-            {{ if eq .Section "pages" }}
-                &raquo;
-                {{ if .Subsection }}
-                    <a href="/pages">pages</a> &raquo; {{ .Subsection }}
-                {{ else }}
-                    pages
-                {{ end }}
-            {{ end }}
-
-            {{ if eq .Section "content" }}
-                &raquo;
-                {{ if .Subsection }}
-                    <a href="/content">content</a> &raquo; {{ .Subsection }}
-                {{ else }}
-                    content
-                {{ end }}
-            {{ end }}
-
-            {{ if eq .Section "tags" }}
-                &raquo; {{ if .Tag }}<a href="/tags">tags</a>{{ else }}tags{{ end }}
-                {{ if .Tag }}&raquo; {{ .Tag }}{{ end }}
-            {{ end }}
-
-            {{ if eq .Section "search" }}
-                &raquo; search
-            {{ end }}
-        </div>
-        <div class="right">
-            <form action="/search">
-                <input type="text" placeholder="search..." action="search" name="q" />
-            </form>
-            &middot;
-            <a href="/pages">pages</a>
-            &middot;
-            <a href="/content">content</a>
-            &middot;
-            <a href="/tags">tags</a>
-            &middot;
-            <a href="/stats">stats</a>
-            &middot;
-            <a href="/memories">memories</a>
-            &middot;
-            <a href="/tasks">tasks</a>
-            &middot;
-            <a href="/hob/automations">desks</a>
-            &middot;
-            <a href="/hob/jobs">jobs</a>
-            &middot;
-            <a href="/sessions">sessions</a>
-            &middot;
-            <a href="/hob">hob</a>
-            &middot;
-            <a href="/logout">logout</a>
-        </div>
+        <a href="/" {{ if eq .Section "home" }}class="on"{{ end }}>Home</a>
+        <h6>Wiki</h6>
+        <a href="/pages" {{ if eq .Section "pages" }}class="on"{{ end }}>Pages <span>{{ len $nav.Pages }}</span></a>
+        <a href="/content" {{ if eq .Section "content" }}class="on"{{ end }}>Library <span>{{ $nav.Library }}</span></a>
+        <a href="/tags" {{ if eq .Section "tags" }}class="on"{{ end }}>Tags <span>{{ $nav.Tags }}</span></a>
+        <a href="/stats" {{ if eq .Section "stats" }}class="on"{{ end }}>Stats</a>
+        {{ if $nav.Pinned }}
+        <h6>Pinned</h6>
+        {{ range $nav.Pinned }}<a href="/p{{ .Path }}" data-path="{{ .Path }}">{{ or .Title .Path }}</a>{{ end }}
+        {{ end }}
+        {{ if $nav.Hob }}
+        <h6>Hob</h6>
+        <a href="/tasks" {{ if eq .Section "tasks" }}class="on"{{ end }}>Tasks <span>{{ $nav.OpenTasks }}</span></a>
+        <a href="/memories" {{ if eq .Section "memories" }}class="on"{{ end }}>Memories</a>
+        <a href="/hob/automations">Desks</a>
+        <a href="/hob/jobs">Jobs</a>
+        <a href="/sessions" {{ if eq .Section "sessions" }}class="on"{{ end }}>Sessions</a>
+        <a href="/hob" {{ if eq .Section "hob" }}class="on"{{ end }}>Database</a>
+        {{ end }}
+        <h6></h6>
+        <button type="button" data-theme-toggle>&#9680; Theme <span data-theme-name>auto</span></button>
+        <a href="/logout">Log out</a>
     </nav>
-</header>
+</aside>
+<dialog id="palette">
+    <form action="/search">
+        <input type="search" name="q" placeholder="Search or jump to a page&hellip;" autocomplete="off" aria-label="Search">
+    </form>
+    <ul>
+        {{ range $nav.Pages }}<li><a href="/p{{ .Path }}">{{ or .Title .Path }} <span class="path">{{ .Path }}</span></a></li>{{ end }}
+    </ul>
+    <p class="hint">Enter opens the highlighted page, or searches everything.</p>
+</dialog>
+<main>
 {{ end }}
 
 {{ define "footer" }}
-    <footer class="wrapper">
-        <a href="/hob">hob</a> &middot; <a href="/logout">logout</a>
-    </footer>
-
-    <script src="/static/overtype.min.js"></script>
-
-    <script type="text/javascript">
-        const contentView = document.getElementById("content-view");
-        const contentEdit = document.getElementById("content-edit");
-        if (contentView && contentEdit) {
-            document.getElementById("enable-content-view").addEventListener("click", () => {
-                contentView.style.display = "block";
-                contentEdit.style.display = "none";
-            })
-            document.getElementById("enable-content-edit").addEventListener("click", () => {
-                contentView.style.display = "none";
-                contentEdit.style.display = "block";
-            })
-        }
-
-        // Add copy buttons to all textareas
-        document.addEventListener('DOMContentLoaded', function() {
-            const pres = document.querySelectorAll('pre');
-
-            pres.forEach(pre => {
-                // Create wrapper if pre doesn't have one
-                if (!pre.parentElement.classList.contains('pre-wrapper')) {
-                    const wrapper = document.createElement('div');
-                    wrapper.style.position = 'relative';
-                    wrapper.style.display = 'inline-block';
-                    wrapper.style.width = '100%';
-                    wrapper.classList.add('pre-wrapper');
-
-                    pre.parentNode.insertBefore(wrapper, pre);
-                    wrapper.appendChild(pre);
-                }
-
-                // Create copy button
-                const copyBtn = document.createElement('button');
-                copyBtn.textContent = 'copy';
-                copyBtn.type = 'button';
-                copyBtn.style.position = 'absolute';
-                copyBtn.style.top = '5px';
-                copyBtn.style.right = '5px';
-                copyBtn.style.padding = '2px 6px';
-                copyBtn.style.fontSize = '11px';
-                copyBtn.style.cursor = 'pointer';
-                copyBtn.style.zIndex = '10';
-
-                copyBtn.addEventListener('click', async function() {
-                    try {
-                        await navigator.clipboard.writeText(pre.textContent);
-                        copyBtn.textContent = 'copied!';
-                        setTimeout(() => {
-                            copyBtn.textContent = 'copy';
-                        }, 1500);
-                    } catch (err) {
-                        console.error('Failed to copy:', err);
-                        copyBtn.textContent = 'error';
-                        setTimeout(() => {
-                            copyBtn.textContent = 'copy';
-                        }, 1500);
-                    }
-                });
-
-                pre.parentElement.appendChild(copyBtn);
-            });
-        });
-    </script>
+</main>
+<script src="/static/app.js"></script>
 </body>
 </html>
 {{ end }}
 
+{{ define "tags" }}{{ range . }}<a class="tag" href="/t/{{ . }}">#{{ . }}</a> {{ end }}{{ end }}
 
-{{ define "content-table" }}
-<table class="wide">
-    <thead>
-        <tr>
-            <th>Toggle</th>
-            <th>ID</th>
-            <th>Type</th>
-            <th></th>
-            <th>Size</th>
-            <th>Tags</th>
-            <th>Created</th>
-            <th>Processed</th>
-            <th>Archived</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        {{ range $index, $item := . }}
-        <tr class="{{ if .ParentID }}child-row{{ else }}root-row{{ end }}"
-            style="{{ if .ParentID }}display: none;{{ end }}"
-            data-content-id="{{ .ID }}"
-            data-parent-id="{{ if .ParentID }}{{ .ParentID }}{{ else }}{{ .ID }}{{ end }}"
-            data-depth="{{ .Depth }}">
-            <td>
-                <div class="content-row-controls depth-{{ .Depth }}">
-                    <input type="checkbox" name="content-id" value="{{ .ID }}" />
-                    {{ if .HasChildren }}
-                        <button type="button" class="toggle-children" data-content-id="{{ .ID }}">+</button>
-                    {{ end }}
-                </div>
-            </td>
-            <td>{{ .ID }}</td>
-            <td>{{ .Type }}</td>
-            <td>
-                <div class="content-cell depth-{{ .Depth }}">
-                    {{ if eq .Type "url" }}
-                    <strong><a href="{{ .URL }}">
-                        {{ if .Filename }}{{ .Filename }}{{ else }}
-                            {{ if ge (len .URL) 50 }}{{ printf "%.50s" .URL }}...{{ else }}{{ .URL }}{{ end }}
-                        {{ end }}
-                    </a></strong>
-                    {{ else }}
-                    {{ if .Filename }}<a href="/c/f/{{ .ID }}"><code>{{ .Filename }}</code></a>{{ else }}&mdash;{{ end }}
-                    {{ end }}
-                </div>
-            </td>
-            <td>{{ if .SizeBytes }}<code>{{ .PrettyBytes }}</code>{{ else }}&mdash;{{ end }}</td>
-            <td>{{ range .Tags }}
-                <a href="/t/{{ . }}" class="tag">#{{ . }}</a>
-            {{ end }}</td>
-            <td>{{ .PrettyCreatedAt }}</td>
-            <td>{{ if .ProcessedAt }}{{ .PrettyProcessedAt }}{{ else }}&mdash;{{ end }}</td>
-            <td>{{ if .ArchivedAt }}{{ .PrettyArchivedAt }}{{ else }}&mdash;{{ end }}</td>
-            <td>
-                {{ if not .HasChildren }}
-                <form method="POST" action="/content/delete" onsubmit="return confirm('Delete this content?');">
-                    <input type="hidden" name="id" value="{{ .ID }}" />
-                    <button type="submit">delete</button>
-                </form>
-                {{ end }}
-            </td>
-        </tr>
-        {{ end }}
-    </tbody>
-</table>
-
-<script type="text/javascript">
-document.addEventListener('DOMContentLoaded', function() {
-    const toggleButtons = document.querySelectorAll('.toggle-children');
-
-    function toggleDescendants(parentId, show) {
-        const childRows = document.querySelectorAll(`tr[data-content-id]`);
-
-        childRows.forEach(row => {
-            if (row.dataset.parentId === parentId && row.dataset.contentId !== parentId) {
-                const contentId = row.dataset.contentId;
-
-                // Show/hide this child
-                row.style.display = show ? 'table-row' : 'none';
-
-                // If hiding, also recursively hide all descendants
-                if (!show) {
-                    toggleDescendants(contentId, false);
-
-                    // Reset toggle buttons for hidden descendants
-                    const toggleBtn = row.querySelector('.toggle-children');
-                    if (toggleBtn) {
-                        toggleBtn.textContent = '+';
-                    }
-                }
-            }
-        });
-    }
-
-    toggleButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const contentId = this.dataset.contentId;
-            const isExpanded = this.textContent === '-';
-
-            // Toggle direct children
-            toggleDescendants(contentId, !isExpanded);
-
-            // Update button text
-            this.textContent = isExpanded ? '+' : '-';
-        });
-    });
-});
-</script>
+{{ define "page-list" }}
+<div class="list">
+    {{ range . }}
+    <div class="row">
+        <a class="grow" href="/p{{ .Path }}">
+            <div class="ttl">{{ or .Title .Path }}</div>
+            <div class="path">{{ .Path }}</div>
+        </a>
+        <div>{{ template "tags" .Tags }}</div>
+        <span class="pin" title="pinned">{{ if .Pinned }}&#9679;{{ end }}</span>
+    </div>
+    {{ else }}
+    <p class="muted">No pages.</p>
+    {{ end }}
+</div>
 {{ end }}
 
-
-{{ define "page-table" }}
-<table class="wide">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Path</th>
-            <th>Title</th>
-            <th>Tags</th>
-            <th>Pinned?</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{ range . }}
-        <tr>
-            <td><a href="/pages/{{ .ID }}">{{ .ID }}</a></td>
-            <td><a href="/p{{ .Path }}">{{ .Path }}</a></td>
-            <td><a href="/p{{ .Path }}">{{ .Title }}</a></td>
-            <td>{{ range .Tags }}
-                <strong><a href="/t/{{ . }}">#{{ . }}</a></strong>
-            {{ end }}</td>
-            <td>{{ if .Pinned }}✅{{ end }}</td>
-        </tr>
+{{/* Delete buttons post their own form; checkboxes join #tag-form where a page has one. */}}
+{{ define "item" }}
+<div class="item">
+    <input type="checkbox" name="content-id" value="{{ .ID }}" form="tag-form" aria-label="Select">
+    <div class="ico">{{ .Initial }}</div>
+    <div class="grow">
+        <a class="ttl" href="{{ .Href }}">{{ .Title }}</a>
+        <div class="path" title="added {{ .PrettyCreatedAt }}{{ if .ProcessedAt }}, processed {{ .PrettyProcessedAt }}{{ end }}{{ if .ArchivedAt }}, archived {{ .PrettyArchivedAt }}{{ end }}">#{{ .ID }} &middot; {{ .Host }}{{ if .SizeBytes }} &middot; {{ .PrettyBytes }}{{ end }}</div>
+        {{ if .Children }}
+        <details>
+            <summary>{{ len .Children }} linked</summary>
+            {{ range .Children }}{{ template "item" . }}{{ end }}
+        </details>
         {{ end }}
-    </tbody>
-</table>
+    </div>
+    <div class="item-tags">{{ template "tags" .Tags }}</div>
+    <div class="when">{{ .Day }}</div>
+    {{ if not .Children }}
+    <form class="delete" method="POST" action="/content/delete" data-confirm="Delete this content?">
+        <input type="hidden" name="id" value="{{ .ID }}">
+        <button type="submit" class="quiet" title="Delete">&times;</button>
+    </form>
+    {{ else }}<span class="delete"></span>{{ end }}
+</div>
+{{ end }}
+
+{{ define "item-list" }}
+<div class="list">
+    {{ $month := "" }}
+    {{ range . }}
+        {{ if ne .Month $month }}<h6>{{ .Month }}</h6>{{ $month = .Month }}{{ end }}
+        {{ template "item" . }}
+    {{ else }}
+        <p class="muted">Nothing here.</p>
+    {{ end }}
+</div>
 {{ end }}

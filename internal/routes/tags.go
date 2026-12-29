@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"html/template"
 	"net/http"
 	"strconv"
 
@@ -11,12 +10,12 @@ import (
 func (rt *Routes) initTagTemplates() error {
 	var err error
 
-	rt.getTagTemplate, err = template.ParseFS(templates, "templates/tag/get.html", "templates/base.html")
+	rt.getTagTemplate, err = rt.parse("templates/tag/get.html")
 	if err != nil {
 		return err
 	}
 
-	rt.listTagsTemplate, err = template.ParseFS(templates, "templates/tag/list.html", "templates/base.html")
+	rt.listTagsTemplate, err = rt.parse("templates/tag/list.html")
 	if err != nil {
 		return err
 	}

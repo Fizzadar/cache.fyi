@@ -1,26 +1,44 @@
 {{ template "header" . }}
-
-<div class="wrapper">
-    <div class="home">
-        <h1>Stuff</h1>
-        <form method="GET" action="/search">
-            <input class="big" type="text" name="q" placeholder="Search..." />
-        </form>
+<div class="wrap wide">
+    <h1>{{ .Greeting }}, Nick</h1>
+    <p class="sub">{{ .Date }}</p>
+    <div class="cols">
         <div>
-            <a href="/pages">pages</a>
-            &middot;
-            <a href="/content">content</a>
-            &middot;
-            <a href="/tags">tags</a>
+            <div class="pins">
+                {{ range .Pinned }}
+                <a class="card" href="/p{{ .Path }}">
+                    <div class="ttl">{{ or .Title .Path }}</div>
+                    <div class="path">{{ .Path }}</div>
+                </a>
+                {{ end }}
+            </div>
+            <section class="card">
+                <h6>Recently edited</h6>
+                {{ range .Recent }}
+                <a class="row" href="/p{{ .Path }}">
+                    <div class="grow"><div class="ttl">{{ or .Title .Path }}</div><div class="path">{{ .Path }}</div></div>
+                    <div class="when">{{ if .UpdatedAt }}{{ .UpdatedAt.Format "2 Jan 2006" }}{{ else }}{{ .CreatedAt.Format "2 Jan 2006" }}{{ end }}</div>
+                </a>
+                {{ end }}
+            </section>
+        </div>
+        <div>
+            {{ if .Tomorrow }}
+            <section class="card">
+                <h6><a href="/p{{ .Tomorrow.Path }}">{{ or .Tomorrow.Title "Tomorrow" }} &rarr;</a></h6>
+                <article class="prose compact">{{ .TomorrowHTML }}</article>
+            </section>
+            {{ end }}
+            <section class="card">
+                <h6><a href="/content">Latest saves &rarr;</a></h6>
+                {{ range .Saves }}
+                <a class="row" href="{{ .Href }}">
+                    <div class="grow"><div class="ttl">{{ .Title }}</div><div class="path">{{ .Host }}</div></div>
+                    <div class="when">{{ .Day }}</div>
+                </a>
+                {{ else }}<p class="muted">Nothing saved yet.</p>{{ end }}
+            </section>
         </div>
     </div>
-
-    <div class="home">
-        <h1>Pinned</h1>
-        {{ range .Pages }}
-            <a href="/p{{ .Path }}">{{ .Title }}</a><br />
-        {{ end }}
-    </div>
 </div>
-
 {{ template "footer" . }}

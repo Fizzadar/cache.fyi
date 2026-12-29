@@ -3,13 +3,16 @@ package routes
 import (
 	"html/template"
 	"net/http"
+	"strconv"
 
 	"github.com/rs/zerolog/hlog"
 )
 
+func itoa(i int64) string { return strconv.FormatInt(i, 10) }
+
 func templateResponse(w http.ResponseWriter, statusCode int, template *template.Template, data any) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(statusCode)
-	w.Header().Set("Content-Type", "text/html")
 	if err := template.Execute(w, data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

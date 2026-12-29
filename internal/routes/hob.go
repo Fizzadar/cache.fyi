@@ -4,22 +4,18 @@ import (
 	"errors"
 	"html/template"
 	"net/http"
-	"net/url"
 	"strconv"
 
 	"github.com/fizzadar/cache.fyi/internal/hobmemory"
 )
 
 func (rt *Routes) initHobTemplates() error {
-	funcs := template.FuncMap{"rowURL": func(table, key string) string {
-		return "/hob/" + url.PathEscape(table) + "/" + url.PathEscape(key)
-	}}
-	for name, dest := range map[string]**template.Template{
-		"hob_tables.html": &rt.hobTablesTemplate,
-		"hob_list.html":   &rt.hobListTemplate,
-		"hob_record.html": &rt.hobRecordTemplate,
+	for file, dest := range map[string]**template.Template{
+		"templates/hob_tables.html": &rt.hobTablesTemplate,
+		"templates/hob_list.html":   &rt.hobListTemplate,
+		"templates/hob_record.html": &rt.hobRecordTemplate,
 	} {
-		t, err := template.New(name).Funcs(funcs).ParseFS(templates, "templates/"+name, "templates/base.html")
+		t, err := rt.parse(file)
 		if err != nil {
 			return err
 		}

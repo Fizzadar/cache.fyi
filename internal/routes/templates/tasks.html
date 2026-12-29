@@ -1,9 +1,9 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide">Hob tasks ({{ len .Tasks }}) <small>read-only</small></h1>
+<div class="wrap wide">
+    <h1>Hob tasks ({{ len .Tasks }}) <small>read-only</small></h1>
 
-    <form action="/tasks" method="GET">
+    <form action="/tasks" method="GET" class="filters">
         <input type="text" name="q" placeholder="title, notes or source..." value="{{ .Filter.Query }}" />
         <select name="status">
             <option value="open" {{ if eq .Filter.Status "open" }}selected{{ end }}>open</option>
@@ -20,7 +20,7 @@
         <button type="submit">filter</button>
     </form>
 
-    <table class="wide">
+    <div class="table card"><table>
         <thead>
             <tr>
                 <th><a href="?status={{ .Filter.Status }}&kind={{ .Filter.Kind }}&q={{ .Filter.Query }}&sort=id">ID</a></th>
@@ -35,7 +35,7 @@
         </thead>
         <tbody>
             {{ range .Tasks }}
-            <tr{{ if or (eq .Status "done") (eq .Status "cancelled") }} style="opacity: 0.6"{{ end }}>
+            <tr{{ if or (eq .Status "done") (eq .Status "cancelled") }} class="closed"{{ end }}>
                 <td><a href="/hob/tasks/{{ .ID }}">{{ .ID }}</a></td>
                 <td>{{ .Kind }}</td>
                 <td>{{ .Status }}{{ if .Pinned }} 📌{{ end }}{{ if ne .Priority "brief" }}<br><small>{{ .Priority }}</small>{{ end }}</td>
@@ -44,7 +44,7 @@
                     {{ if or .Notes .Source }}
                     <details>
                         <summary><small>details</small></summary>
-                        {{ if .Notes }}<p style="white-space: pre-wrap">{{ .Notes }}</p>{{ end }}
+                        {{ if .Notes }}<p class="pre">{{ .Notes }}</p>{{ end }}
                         {{ if .Source }}<p><small>source: {{ .Source }}</small></p>{{ end }}
                     </details>
                     {{ end }}
@@ -56,7 +56,7 @@
             </tr>
             {{ end }}
         </tbody>
-    </table>
+    </table></div>
 </div>
 
 {{ template "footer" . }}

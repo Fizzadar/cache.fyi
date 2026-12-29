@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"net/url"
@@ -20,17 +19,27 @@ import (
 func (rt *Routes) initContentTemplates() error {
 	var err error
 
-	rt.listContentPageTemplate, err = template.ParseFS(templates, "templates/content/list.html", "templates/base.html")
+	rt.listContentPageTemplate, err = rt.parse("templates/content/list.html")
 	if err != nil {
 		return err
 	}
 
-	rt.listContentAutoTagsTemplate, err = template.ParseFS(templates, "templates/content/autotags.html", "templates/base.html")
+	rt.listContentAutoTagsTemplate, err = rt.parse("templates/content/autotags.html")
 	if err != nil {
 		return err
 	}
 
 	return nil
+}
+
+const libraryPageSize = 50
+
+// matches reports whether an item, or anything nested under it, passes the filter.
+func matches(i *libItem, kind, tag string) bool {
+	if (kind == "" || string(i.Type) == kind) && (tag == "" || slices.Contains(i.Tags, tag)) {
+		return true
+	}
+	return slices.ContainsFunc(i.Children, func(c *libItem) bool { return matches(c, kind, tag) })
 }
 
 func (rt *Routes) ListContent(w http.ResponseWriter, r *http.Request) {
@@ -46,16 +55,65 @@ func (rt *Routes) ListContent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Group content items by parent/child relationships
-	groupedContents := groupContentsByParent(contents)
+	q := r.URL.Query()
+	kind, tag := q.Get("type"), q.Get("tag")
+	items := slices.DeleteFunc(treeItems(groupContentsByParent(contents)), func(i *libItem) bool {
+		return !matches(i, kind, tag)
+	})
 
+	last := max(0, (len(items)-1)/libraryPageSize)
+	page, _ := strconv.Atoi(q.Get("page"))
+	page = min(max(page, 0), last)
+	link := func(key, value string) string {
+		v := url.Values{}
+		for k, val := range map[string]string{"type": kind, "tag": tag} {
+			if val != "" {
+				v.Set(k, val)
+			}
+		}
+		if value == "" {
+			v.Del(key)
+		} else {
+			v.Set(key, value)
+		}
+		return "/content?" + v.Encode()
+	}
+	var newer, older string
+	if page > 0 {
+		newer = link("page", strconv.Itoa(page-1))
+	}
+	if page < last {
+		older = link("page", strconv.Itoa(page+1))
+	}
+
+	type chip struct {
+		Name, URL string
+		On        bool
+	}
+	kinds := []chip{
+		{"All", "/content", kind == "" && tag == ""},
+		{"Links", link("type", "url"), kind == "url"},
+		{"Files", link("type", "file"), kind == "file"},
+	}
+	var tagChips []chip
+	for _, t := range tags {
+		if t.Name == tag {
+			tagChips = append(tagChips, chip{t.Name, link("tag", ""), true})
+		} else {
+			tagChips = append(tagChips, chip{t.Name, link("tag", t.Name), false})
+		}
+	}
+
+	shown := items[page*libraryPageSize : min((page+1)*libraryPageSize, len(items))]
 	templateResponse(w, http.StatusOK, rt.listContentPageTemplate, struct {
-		Section       string
-		Subsection    string
-		Contents      []*types.Content
-		Tags          []types.Tag
-		LinkwardenURL string
-	}{"content", "", groupedContents, tags, rt.config.LinkwardenURL})
+		Section      string
+		Items        []*libItem
+		Total        int
+		Tags         []types.Tag
+		Kinds        []chip
+		TagChips     []chip
+		Newer, Older string
+	}{"content", shown, len(items), tags, kinds, tagChips, newer, older})
 }
 
 // groupContentsByParent organizes content items in a hierarchical structure with full nesting

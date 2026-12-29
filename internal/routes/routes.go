@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"runtime/debug"
+	"slices"
 	"time"
 
 	"github.com/fizzadar/cache.fyi/internal/config"
@@ -86,11 +87,11 @@ func NewRoutes(cfg config.CachefyiConfig, log zerolog.Logger, db *database.Datab
 	}
 
 	var err error
-	routes.errorTemplate, err = template.ParseFS(templates, "templates/error.html", "templates/base.html")
+	routes.errorTemplate, err = routes.parse("templates/error.html")
 	if err != nil {
 		panic(err)
 	}
-	routes.getHomeTemplate, err = template.ParseFS(templates, "templates/home.html", "templates/base.html")
+	routes.getHomeTemplate, err = routes.parse("templates/home.html")
 	if err != nil {
 		panic(err)
 	}
@@ -218,17 +219,56 @@ func (r *Routes) Start() {
 	}()
 }
 
+const tomorrowPath = "/tomorrow"
+
 func (rt *Routes) GetHome(w http.ResponseWriter, r *http.Request) {
-	pages, err := rt.db.ListPinnedPages(r.Context())
+	ctx := r.Context()
+	pinned, err := rt.db.ListPinnedPages(ctx)
 	if err != nil {
 		rt.unknownErrorResponse(w, r, "Error fetching pinned pages", err)
 		return
 	}
+	// Tomorrow gets its own card, so don't list it twice.
+	pinned = slices.DeleteFunc(pinned, func(p *types.Page) bool { return p.Path == tomorrowPath })
+
+	recent, err := rt.db.ListRecentPages(ctx, 6)
+	if err != nil {
+		rt.unknownErrorResponse(w, r, "Error fetching recent pages", err)
+		return
+	}
+	saves, err := rt.db.ListLatestContent(ctx, 5)
+	if err != nil {
+		rt.unknownErrorResponse(w, r, "Error fetching latest saves", err)
+		return
+	}
+	tomorrow, err := rt.db.GetPage(ctx, tomorrowPath)
+	if err != nil {
+		rt.unknownErrorResponse(w, r, "Error fetching tomorrow", err)
+		return
+	}
+	var tomorrowHTML template.HTML
+	if tomorrow != nil {
+		if tomorrowHTML, err = rt.getPageContent(ctx, tomorrow); err != nil {
+			rt.unknownErrorResponse(w, r, "Error rendering tomorrow", err)
+			return
+		}
+	}
+
+	now := time.Now()
+	if london, err := time.LoadLocation("Europe/London"); err == nil {
+		now = now.In(london)
+	}
 
 	templateResponse(w, http.StatusOK, rt.getHomeTemplate, struct {
-		Section string
-		Pages   []*types.Page
-	}{"home", pages})
+		Section      string
+		Greeting     string
+		Date         string
+		Pinned       []*types.Page
+		Recent       []*types.Page
+		Saves        []*libItem
+		Tomorrow     *types.Page
+		TomorrowHTML template.HTML
+	}{"home", greeting(now), now.Format("Monday 2 January"), pinned, recent, flatItems(saves), tomorrow, tomorrowHTML})
 }
 
 // "Login" which just sets the authHeader cookie + redirects

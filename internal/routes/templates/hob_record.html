@@ -1,14 +1,14 @@
 {{ template "header" . }}
 
-<div class="wrapper">
-    <h1 class="wide"><a href="/hob">hob</a> &raquo; <a href="/hob/{{ .Record.Table }}">{{ .Record.Table }}</a> &raquo; {{ .Record.Key }} <small>read-only</small></h1>
+<div class="wrap">
+    <h1><a href="/hob">hob</a> &raquo; <a href="/hob/{{ .Record.Table }}">{{ .Record.Table }}</a> &raquo; {{ .Record.Key }} <small>read-only</small></h1>
 
     {{ if eq .Record.Table "sessions" }}
-    <p class="wide"><a href="/sessions/{{ .Record.Key }}">transcript</a></p>
+    <p class="sub"><a href="/sessions/{{ .Record.Key }}">transcript</a></p>
     {{ end }}
 
     {{ if .Record.Related }}
-    <ul class="wide">
+    <ul>
         {{ range .Record.Related }}
         <li><a href="/hob/{{ .Table }}?column={{ .Column }}&value={{ .Value }}">{{ .Table }}</a> ({{ .Rows }}) <small>by {{ .Column }}</small></li>
         {{ end }}
@@ -16,11 +16,11 @@
     {{ end }}
 
     {{ range .Record.Cells }}
-    <div class="wide">
-        <strong>{{ .Column }}</strong>
+    <div class="field">
+        <h6>{{ .Column }}</h6>
         {{ if .Null }}&mdash;
         {{ else if .RefTable }}<a href="{{ rowURL .RefTable .Value }}">{{ .Value }}</a>
-        {{ else }}<pre class="hob-value">{{ .Value }}</pre>
+        {{ else }}<pre class="pre">{{ .Value }}</pre>
         {{ end }}
     </div>
     {{ end }}

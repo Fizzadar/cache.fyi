@@ -1,10 +1,10 @@
 {{ template "header" . }}
 
-<main class="wrapper">
-    <h1>Database Statistics</h1>
+<div class="wrap">
+    <h1>Database statistics</h1>
+    <div class="stats">
 
-    <h2>Storage</h2>
-    <table>
+    <section class="card table"><h6>Storage</h6><table>
         <tbody>
             <tr>
                 <td><strong>Database File</strong></td>
@@ -27,10 +27,9 @@
                 <td><code>{{ .Stats.FreelistPages }}</code> pages</td>
             </tr>
         </tbody>
-    </table>
+    </table></section>
 
-    <h2>Records</h2>
-    <table>
+    <section class="card table"><h6>Records</h6><table>
         <tbody>
             <tr>
                 <td><strong>Content Items</strong></td>
@@ -45,10 +44,9 @@
                 <td><code>{{ .Stats.TagCount }}</code></td>
             </tr>
         </tbody>
-    </table>
+    </table></section>
 
-    <h2>Content</h2>
-    <table>
+    <section class="card table"><h6>Content</h6><table>
         <tbody>
             <tr>
                 <td><strong>Total Content Files Size</strong></td>
@@ -61,27 +59,26 @@
             </tr>
             {{ end }}
         </tbody>
-    </table>
+    </table></section>
 
-    <h2>Pages</h2>
-    <table>
+    <section class="card table"><h6>Pages</h6><table>
         <tbody>
             <tr>
                 <td><strong>Total Page Words</strong></td>
                 <td><code>{{ .Stats.TotalPageWords }}</code></td>
             </tr>
         </tbody>
-    </table>
+    </table></section>
 
-    <h2>Metadata</h2>
-    <table>
+    <section class="card table"><h6>Metadata</h6><table>
         <tbody>
             <tr>
                 <td><strong>Schema Version</strong></td>
                 <td><code>{{ .Stats.SchemaVersion }}</code></td>
             </tr>
         </tbody>
-    </table>
-</main>
+    </table></section>
+    </div>
+</div>
 
 {{ template "footer" . }}

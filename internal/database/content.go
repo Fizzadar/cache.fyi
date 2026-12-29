@@ -519,3 +519,35 @@ func (d *Database) DeleteContent(ctx context.Context, id int64) error {
 
 	return tx.Commit()
 }
+
+// ListLatestContent returns the newest things saved directly, not the ones extracted from them.
+func (d *Database) ListLatestContent(ctx context.Context, limit int) ([]*types.Content, error) {
+	rows, err := d.db.QueryContext(ctx, queryGetContentBase+`
+		WHERE c.parent_id IS NULL
+		GROUP BY c.id
+		ORDER BY c.id DESC
+		LIMIT ?
+	`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var contents []*types.Content
+	for rows.Next() {
+		content, err := scanContentRow(rows)
+		if err != nil {
+			return nil, err
+		}
+		contents = append(contents, content)
+	}
+	return contents, rows.Err()
+}
+
+// Counts returns the number of things saved directly, and of tags.
+func (d *Database) Counts(ctx context.Context) (content, tags int, err error) {
+	err = d.db.QueryRowContext(ctx, `
+		SELECT (SELECT COUNT(*) FROM content WHERE parent_id IS NULL), (SELECT COUNT(*) FROM tags)
+	`).Scan(&content, &tags)
+	return content, tags, err
+}

@@ -1,13 +1,12 @@
 package routes
 
 import (
-	"html/template"
 	"net/http"
 )
 
 func (rt *Routes) initStatsTemplates() error {
 	var err error
-	rt.getStatsTemplate, err = template.ParseFS(templates, "templates/stats.html", "templates/base.html")
+	rt.getStatsTemplate, err = rt.parse("templates/stats.html")
 	return err
 }
 

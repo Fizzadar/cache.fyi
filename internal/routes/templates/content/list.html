@@ -1,41 +1,41 @@
 {{ template "header" . }}
+<div class="wrap">
+    <div class="head"><h1>Library</h1><a class="btn" href="/content/autotags">Auto tags</a></div>
+    <p class="sub">{{ .Total }} items</p>
 
-<div class="wrapper">
-    <h1 class=".three-quarter">
-        Content ({{ len .Contents }})
-        <nav>
-            <a href="/content/autotags">autotags</a>
-        </nav>
-    </h1>
-    <form class="quarter" id="add-content-form" method="POST" action="/content" enctype="multipart/form-data">
-        <h3>Add Content</h3>
-        <input type="hidden" name="redirect" value="true" />
+    <details class="card save">
+        <summary>+ Save a link or file</summary>
+        <form id="add-content-form" method="POST" action="/content" enctype="multipart/form-data">
+            <input type="hidden" name="redirect" value="true">
+            <label><input type="radio" name="type" id="type-url" value="url" checked> URL</label>
+            <label><input type="radio" name="type" id="type-file" value="file"> File</label>
+            <input type="text" placeholder="https://&hellip;" name="url">
+            <input type="file" name="file">
+            <button type="submit" class="primary">Save</button>
+        </form>
+    </details>
 
-        <input type="radio" name="type" id="type-url" value="url" />
-        <label for="type-url">URL</label>
+    <div class="chips">
+        {{ range .Kinds }}<a href="{{ .URL }}" class="chip{{ if .On }} on{{ end }}">{{ .Name }}</a>{{ end }}
+        {{ range .TagChips }}<a href="{{ .URL }}" class="chip{{ if .On }} on{{ end }}">#{{ .Name }}</a>{{ end }}
+    </div>
 
-        <input type="radio" name="type" id="type-file" value="file" />
-        <label for="type-file">File</label>
-
-        <input type="text" placeholder="URL" name="url" />
-        <input type="file" name="file" />
-
-        <button type="submit">add content</button>
-        <button type="reset">reset</button>
-    </form>
-
-    <form class="wide" id="add-tag-form" method="POST" action="/content/tags">
-        <select name="tag">
+    <form id="tag-form" class="tag-form selection" method="POST" action="/content/tags">
+        <span>With selected:</span>
+        <select name="tag" required>
             <option value="" disabled selected>Select tag</option>
-        {{ range .Tags }}
-            <option value="{{ .ID }}">{{ .Name }}</option>
-        {{ end }}
-            <option value="NEW">Add new tag..</option>
+            {{ range .Tags }}<option value="{{ .ID }}">{{ .Name }}</option>{{ end }}
+            <option value="NEW">Add new tag&hellip;</option>
         </select>
-        <input id="new-tag" type="text" name="tagName" placeholder="new tag name..." />
-        <button type="submit">tag content</button>
-        {{ template "content-table" .Contents }}
+        <input class="new-tag" type="text" name="tagName" placeholder="new tag name">
+        <button type="submit">Tag</button>
     </form>
-</div>
 
+    {{ template "item-list" .Items }}
+
+    <div class="pager">
+        {{ if .Newer }}<a class="btn" href="{{ .Newer }}">&larr; Newer</a>{{ else }}<span></span>{{ end }}
+        {{ if .Older }}<a class="btn" href="{{ .Older }}">Older &rarr;</a>{{ end }}
+    </div>
+</div>
 {{ template "footer" . }}
